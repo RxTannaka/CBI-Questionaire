@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuesioner Screening Burnout — CBI</title>
+<style>
+  :root {
+    --primary: #006699;
+    --primary-light: #e8f4f8;
+    --accent: #d4a017;
+    --bg: #f9fafb;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --error: #dc2626;
+    --success: #059669;
+    --radius: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Header */
+  .header {
+    background: var(--primary);
+    color: white;
+    padding: 32px 24px;
+    text-align: center;
+    border-radius: 0 0 16px 16px;
+    margin-bottom: 24px;
+  }
+  .header h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
+  .header h2 { font-size: 1rem; font-weight: 400; opacity: 0.9; }
+  .header .institution { font-size: 0.85rem; opacity: 0.75; margin-top: 8px; }
+
+  /* Progress bar */
+  .progress-container {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .progress-bar {
+    background: var(--border);
+    border-radius: 999px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    background: var(--primary);
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+  .progress-text {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  /* Card / section */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .card h3 {
+    font-size: 1.1rem;
+    color: var(--primary);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary-light);
+  }
+
+  /* Identity form fields */
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .form-group label .req { color: var(--error); }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0,102,153,0.1);
+  }
+
+  /* Instructions */
+  .instructions {
+    background: var(--primary-light);
+    border-left: 4px solid var(--primary);
+    padding: 14px 16px;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+  }
+  .instructions strong { color: var(--primary); }
+
+  /* Subscale header */
+  .subscale-header {
+    background: var(--primary);
+    color: white;
+    padding: 12px 16px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .subscale-body {
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    overflow: hidden;
+  }
+
+  /* Question item */
+  .q-item {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .q-item:last-child { border-bottom: none; }
+  .q-item:nth-child(even) { background: #fafbfc; }
+  .q-item.unanswered { background: #fef2f2; }
+  .q-number {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 0.85rem;
+    margin-bottom: 4px;
+  }
+  .q-text {
+    font-size: 0.92rem;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+  .q-scale-hint {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+
+  /* Radio options */
+  .radio-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .radio-option {
+    flex: 1;
+    min-width: 0;
+  }
+  .radio-option input { display: none; }
+  .radio-option label {
+    display: block;
+    text-align: center;
+    padding: 8px 4px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    line-height: 1.3;
+    user-select: none;
+  }
+  .radio-option label:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  .radio-option input:checked + label {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    font-weight: 600;
+  }
+  .radio-option label .score {
+    display: block;
+    font-size: 0.65rem;
+    opacity: 0.7;
+    margin-top: 2px;
+  }
+
+  /* Submit */
+  .submit-section { text-align: center; padding: 24px 0; }
+  .btn-submit {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 14px 48px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .btn-submit:hover { background: #005580; transform: translateY(-1px); }
+  .btn-submit:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Result */
+  .result-card {
+    display: none;
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 32px 24px;
+    margin-top: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    text-align: center;
+  }
+  .result-card.show { display: block; }
+  .result-icon { font-size: 3rem; margin-bottom: 12px; }
+  .result-card h3 { border: none; text-align: center; font-size: 1.3rem; margin-bottom: 16px; }
+  .result-scores {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .score-box {
+    background: var(--primary-light);
+    padding: 16px 8px;
+    border-radius: var(--radius);
+  }
+  .score-box .score-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+  .score-box .score-value { font-size: 1.8rem; font-weight: 700; color: var(--primary); }
+  .score-box .score-interp { font-size: 0.7rem; margin-top: 4px; font-weight: 600; }
+  .interp-rendah { color: var(--success); }
+  .interp-sedang { color: var(--accent); }
+  .interp-tinggi { color: var(--error); }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #1f2937;
+    color: white;
+    padding: 12px 24px;
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    transition: transform 0.3s ease;
+    z-index: 100;
+    max-width: 90%;
+    text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.error { background: var(--error); }
+  .toast.success { background: var(--success); }
+
+  /* Privacy note */
+  .privacy {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 8px;
+    padding: 0 16px;
+  }
+
+  /* Loading overlay */
+  .loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,0.85);
+    z-index: 50;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .loading-overlay.show { display: flex; }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 4px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .header h1 { font-size: 1.2rem; }
+    .radio-group { gap: 4px; }
+    .radio-option label { padding: 6px 2px; font-size: 0.68rem; }
+    .result-scores { grid-template-columns: 1fr; }
+    .card { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Kuesioner Screening Burnout</h1>
+  <h2>Copenhagen Burnout Inventory (CBI) — Versi Indonesia</h2>
+  <div class="institution">RS Murni Teguh Memorial Hospital Medan</div>
+</div>
+
+<div class="container">
+
+  <div class="progress-container">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0 dari 19 pertanyaan dijawab</div>
+  </div>
+
+  <!-- Identity Section -->
+  <div class="card" id="identitySection">
+    <h3>Data Responden</h3>
+    <div class="form-group">
+      <label>Nama <span class="req">*</span></label>
+      <input type="text" id="nama" placeholder="Nama lengkap" required>
+    </div>
+    <div class="form-group">
+      <label>Unit/Bagian <span class="req">*</span></label>
+      <input type="text" id="unit" placeholder="Contoh: Rawat Inap, IGD, Farmasi" required>
+    </div>
+    <div class="form-group">
+      <label>Status Kepegawaian</label>
+      <select id="status">
+        <option value="">— Pilih —</option>
+        <option value="Tetap">Tetap</option>
+        <option value="Kontrak">Kontrak</option>
+        <option value="Outsourcing">Outsourcing</option>
+        <option value="Magang">Magang</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Lama Bekerja</label>
+      <select id="lamaKerja">
+        <option value="">— Pilih —</option>
+        <option value="< 1 tahun">&lt; 1 tahun</option>
+        <option value="1–3 tahun">1–3 tahun</option>
+        <option value="3–5 tahun">3–5 tahun</option>
+        <option value="5–10 tahun">5–10 tahun</option>
+        <option value="> 10 tahun">&gt; 10 tahun</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Instructions -->
+  <div class="instructions">
+    <strong>Petunjuk Pengisian:</strong> Pilih salah satu jawaban yang paling sesuai dengan perasaan Anda <strong>dalam 2 minggu terakhir</strong>. Tidak ada jawaban benar atau salah — jawablah dengan jujur sesuai kondisi Anda.
+  </div>
+
+  <!-- Subscale 1: Personal Burnout -->
+  <div class="subscale-header">Bagian A — Burnout Personal (6 pertanyaan)</div>
+  <div class="subscale-body" id="subscale1"></div>
+
+  <!-- Subscale 2: Work-Related Burnout -->
+  <div class="subscale-header" style="margin-top:16px;">Bagian B — Burnout Terkait Pekerjaan (7 pertanyaan)</div>
+  <div class="subscale-body" id="subscale2"></div>
+
+  <!-- Subscale 3: Client/Patient-Related Burnout -->
+  <div class="subscale-header" style="margin-top:16px;">Bagian C — Burnout Terkait Pasien/Klien (6 pertanyaan)</div>
+  <div class="subscale-body" id="subscale3"></div>
+
+  <!-- Submit -->
+  <div class="submit-section">
+    <button class="btn-submit" id="btnSubmit" onclick="submitForm()">Kirim Jawaban</button>
+    <p class="privacy">Data Anda akan disimpan secara aman dan digunakan hanya untuk keperluan skrining kesehatan karyawan.</p>
+  </div>
+
+  <!-- Result -->
+  <div class="result-card" id="resultCard">
+    <div class="result-icon">&#10003;</div>
+    <h3>Terima kasih atas partisipasi Anda!</h3>
+    <p style="color:var(--muted); margin-bottom:16px;">Jawaban Anda telah berhasil dikirim. Berikut ringkasan skor burnout Anda:</p>
+    <div class="result-scores">
+      <div class="score-box">
+        <div class="score-label">Personal</div>
+        <div class="score-value" id="scorePersonal">—</div>
+        <div class="score-interp" id="interpPersonal"></div>
+      </div>
+      <div class="score-box">
+        <div class="score-label">Pekerjaan</div>
+        <div class="score-value" id="scoreWork">—</div>
+        <div class="score-interp" id="interpWork"></div>
+      </div>
+      <div class="score-box">
+        <div class="score-label">Pasien/Klien</div>
+        <div class="score-value" id="scoreClient">—</div>
+        <div class="score-interp" id="interpClient"></div>
+      </div>
+    </div>
+    <p style="font-size:0.8rem; color:var(--muted); margin-top:12px;">
+      Skor 0–100. Interpretasi: <span class="interp-rendah">&lt;50 = Rendah</span> ·
+      <span class="interp-sedang">50–74 = Sedang</span> ·
+      <span class="interp-tinggi">&ge;75 = Tinggi</span>
+    </p>
+    <p style="font-size:0.78rem; color:var(--muted); margin-top:8px;">
+      Hasil ini bersifat skrining awal dan bukan diagnosis klinis. Konsultasikan dengan profesional kesehatan untuk evaluasi lebih lanjut.
+    </p>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <div style="color:var(--muted);">Mengirim jawaban...</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// CONFIGURATION — Replace this URL with your Google Apps Script Web App URL
+// ══════════════════════════════════════════════════════════════
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwki_A2Kfztbg-VMDyOdkmqB8eblFAALUdEJ-bp8bqdClGZbHFVxAWSM9Ya3MP0ce-L/exec';
+
+// ── CBI Items ──
+const items = [
+  // Subscale 1: Personal Burnout (frequency)
+  { id: 1,  sub: 1, text: 'Seberapa sering Anda merasa lelah?', scale: 'frequency' },
+  { id: 2,  sub: 1, text: 'Seberapa sering Anda merasa kelelahan secara fisik?', scale: 'frequency' },
+  { id: 3,  sub: 1, text: 'Seberapa sering Anda merasa kelelahan secara emosional?', scale: 'frequency' },
+  { id: 4,  sub: 1, text: 'Seberapa sering Anda berpikir: "Saya tidak kuat lagi"?', scale: 'frequency' },
+  { id: 5,  sub: 1, text: 'Seberapa sering Anda merasa sangat lemah dan rentan terhadap penyakit?', scale: 'frequency' },
+  { id: 6,  sub: 1, text: 'Seberapa sering Anda merasa letih sehingga tidak bisa melakukan aktivitas di luar pekerjaan?', scale: 'frequency' },
+  // Subscale 2: Work-Related Burnout (mixed)
+  { id: 7,  sub: 2, text: 'Apakah pekerjaan Anda menguras emosi Anda?', scale: 'degree' },
+  { id: 8,  sub: 2, text: 'Apakah Anda merasa kelelahan karena pekerjaan Anda?', scale: 'degree' },
+  { id: 9,  sub: 2, text: 'Apakah pekerjaan Anda membuat Anda frustrasi?', scale: 'degree' },
+  { id: 10, sub: 2, text: 'Apakah Anda merasa kehabisan tenaga di akhir hari kerja?', scale: 'frequency' },
+  { id: 11, sub: 2, text: 'Apakah Anda merasa kelelahan di pagi hari saat membayangkan harus bekerja lagi?', scale: 'frequency' },
+  { id: 12, sub: 2, text: 'Apakah Anda merasa bahwa setiap jam kerja terasa sangat melelahkan?', scale: 'frequency' },
+  { id: 13, sub: 2, text: 'Apakah Anda memiliki cukup energi untuk keluarga dan teman di waktu luang?', scale: 'frequency', reverse: true },
+  // Subscale 3: Client/Patient-Related Burnout (mixed)
+  { id: 14, sub: 3, text: 'Apakah Anda merasa sulit bekerja dengan pasien/klien?', scale: 'degree' },
+  { id: 15, sub: 3, text: 'Apakah bekerja dengan pasien/klien menguras energi Anda?', scale: 'degree' },
+  { id: 16, sub: 3, text: 'Apakah Anda merasa frustrasi saat bekerja dengan pasien/klien?', scale: 'degree' },
+  { id: 17, sub: 3, text: 'Apakah Anda merasa bahwa Anda memberikan lebih dari yang Anda terima saat bekerja dengan pasien/klien?', scale: 'frequency' },
+  { id: 18, sub: 3, text: 'Apakah Anda merasa lelah karena bekerja dengan pasien/klien?', scale: 'frequency' },
+  { id: 19, sub: 3, text: 'Apakah Anda kadang bertanya-tanya berapa lama lagi Anda mampu terus bekerja dengan pasien/klien?', scale: 'frequency' },
+];
+
+const freqLabels = ['Tidak\npernah', 'Jarang', 'Kadang-\nkadang', 'Sering', 'Selalu'];
+const degLabels  = ['Sangat\nrendah', 'Rendah', 'Sedang', 'Tinggi', 'Sangat\ntinggi'];
+const scores = [0, 25, 50, 75, 100];
+
+// ── Render Questions ──
+function renderSubscale(containerId, subNum) {
+  const container = document.getElementById(containerId);
+  const subItems = items.filter(i => i.sub === subNum);
+  subItems.forEach(item => {
+    const labels = item.scale === 'degree' ? degLabels : freqLabels;
+    const scaleHint = item.scale === 'degree' ? 'Skala derajat' : 'Skala frekuensi';
+    const reverseNote = item.reverse ? ' (skor dibalik)' : '';
+
+    let html = `<div class="q-item" id="qitem${item.id}">
+      <div class="q-number">Pertanyaan ${item.id}</div>
+      <div class="q-text">${item.text}</div>
+      <div class="radio-group">`;
+    for (let i = 0; i < 5; i++) {
+      html += `<div class="radio-option">
+        <input type="radio" name="q${item.id}" id="q${item.id}_${i}" value="${scores[i]}" onchange="updateProgress()">
+        <label for="q${item.id}_${i}">${labels[i].replace('\n','<br>')}<span class="score">${scores[i]}</span></label>
+      </div>`;
+    }
+    html += `</div></div>`;
+    container.insertAdjacentHTML('beforeend', html);
+  });
+}
+
+renderSubscale('subscale1', 1);
+renderSubscale('subscale2', 2);
+renderSubscale('subscale3', 3);
+
+// ── Progress ──
+function updateProgress() {
+  const answered = items.filter(i => document.querySelector(`input[name="q${i.id}"]:checked`)).length;
+  const pct = Math.round((answered / items.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${answered} dari ${items.length} pertanyaan dijawab`;
+}
+
+// ── Scoring ──
+function calcScores() {
+  const result = {};
+  for (const item of items) {
+    const el = document.querySelector(`input[name="q${item.id}"]:checked`);
+    if (!el) return null; // incomplete
+    let val = parseInt(el.value);
+    if (item.reverse) val = 100 - val; // reverse score for item 13
+    if (!result[item.sub]) result[item.sub] = [];
+    result[item.sub].push(val);
+  }
+  // Average per subscale
+  const avg = sub => {
+    const arr = result[sub];
+    return Math.round(arr.reduce((a,b) => a+b, 0) / arr.length * 10) / 10;
+  };
+  return { personal: avg(1), work: avg(2), client: avg(3) };
+}
+
+function getInterp(score) {
+  if (score < 50) return { text: 'Rendah', cls: 'interp-rendah' };
+  if (score < 75) return { text: 'Sedang', cls: 'interp-sedang' };
+  return { text: 'Tinggi', cls: 'interp-tinggi' };
+}
+
+// ── Toast ──
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  setTimeout(() => t.className = 'toast', 3000);
+}
+
+// ── Submit ──
+async function submitForm() {
+  // Validate identity
+  const nama = document.getElementById('nama').value.trim();
+  const unit = document.getElementById('unit').value.trim();
+  if (!nama || !unit) {
+    showToast('Mohon isi Nama dan Unit/Bagian terlebih dahulu.', 'error');
+    document.getElementById('identitySection').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+
+  // Validate all questions answered
+  const unanswered = [];
+  for (const item of items) {
+    const el = document.querySelector(`input[name="q${item.id}"]:checked`);
+    const qItem = document.getElementById(`qitem${item.id}`);
+    if (!el) {
+      unanswered.push(item.id);
+      qItem.classList.add('unanswered');
+    } else {
+      qItem.classList.remove('unanswered');
+    }
+  }
+  if (unanswered.length > 0) {
+    showToast(`Masih ada ${unanswered.length} pertanyaan yang belum dijawab.`, 'error');
+    document.getElementById(`qitem${unanswered[0]}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  const sc = calcScores();
+  const status = document.getElementById('status').value;
+  const lamaKerja = document.getElementById('lamaKerja').value;
+
+  // Collect raw answers
+  const rawAnswers = {};
+  for (const item of items) {
+    const el = document.querySelector(`input[name="q${item.id}"]:checked`);
+    let val = parseInt(el.value);
+    rawAnswers[`q${item.id}`] = val;
+    if (item.reverse) rawAnswers[`q${item.id}_reversed`] = 100 - val;
+  }
+
+  const payload = {
+    timestamp: new Date().toISOString(),
+    nama,
+    unit,
+    status,
+    lamaKerja,
+    ...rawAnswers,
+    skor_personal: sc.personal,
+    skor_work: sc.work,
+    skor_client: sc.client,
+    interp_personal: getInterp(sc.personal).text,
+    interp_work: getInterp(sc.work).text,
+    interp_client: getInterp(sc.client).text,
+  };
+
+  // Show loading
+  document.getElementById('loading').classList.add('show');
+  document.getElementById('btnSubmit').disabled = true;
+
+  try {
+    if (APPS_SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
+      // Demo mode — no backend configured
+      await new Promise(r => setTimeout(r, 800));
+      console.log('Demo mode — data not sent. Payload:', payload);
+    } else {
+      const resp = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+    }
+
+    // Show results
+    document.getElementById('loading').classList.remove('show');
+    document.getElementById('scorePersonal').textContent = sc.personal;
+    document.getElementById('scoreWork').textContent = sc.work;
+    document.getElementById('scoreClient').textContent = sc.client;
+
+    for (const [key, elId] of [['personal','interpPersonal'], ['work','interpWork'], ['client','interpClient']]) {
+      const interp = getInterp(sc[key]);
+      const el = document.getElementById(elId);
+      el.textContent = interp.text;
+      el.className = 'score-interp ' + interp.cls;
+    }
+
+    document.getElementById('resultCard').classList.add('show');
+    document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+    showToast('Jawaban berhasil dikirim!', 'success');
+
+  } catch (err) {
+    document.getElementById('loading').classList.remove('show');
+    document.getElementById('btnSubmit').disabled = false;
+    showToast('Gagal mengirim. Periksa koneksi internet dan coba lagi.', 'error');
+    console.error(err);
+  }
+}
+</script>
+
+</body>
+</html>
